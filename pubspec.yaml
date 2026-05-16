@@ -1,0 +1,61 @@
+name: sellertrans
+description: "跨境电商卖家翻译工具 — 选中即翻，懂行业黑话，一键生成商品标题"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # GetX 架构
+  get: ^4.6.6
+
+  # 屏幕适配
+  flutter_screenutil: ^5.9.3
+
+  # 本地存储 (Desktop)
+  sqflite_common_ffi: ^2.3.3+2
+  path_provider: ^2.1.5
+
+  # 网络请求
+  dio: ^5.7.0
+
+  # 多窗口管理
+  desktop_multi_window: ^0.3.0
+
+  # 窗口控制 (无边框、置顶、拖拽)
+  window_manager: ^0.4.3
+
+  # 系统托盘
+  system_tray: ^2.0.3
+
+  # 工具
+  path: ^1.9.1
+  logger: ^2.5.0
+  package_info_plus: ^8.2.1
+
+  # JSON 序列化
+  json_annotation: ^4.9.0
+
+  cupertino_icons: ^1.0.8
+
+  # 本地插件
+  text_selection:
+    path: plugins/text_selection
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.4.14
+  json_serializable: ^6.9.4
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/data/
