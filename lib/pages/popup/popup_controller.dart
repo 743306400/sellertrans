@@ -58,6 +58,11 @@ class PopupController extends GetxController {
     }
   }
 
+  void setText(String text) {
+    sourceText.value = text;
+    _translate();
+  }
+
   Future<void> retranslate() async {
     await _translate();
   }

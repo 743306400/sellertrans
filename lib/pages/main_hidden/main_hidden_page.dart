@@ -21,96 +21,86 @@ class MainHiddenPage extends StatelessWidget {
         elevation: 0,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(12),
         child: Column(
           children: [
             // 状态卡片
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
                 children: [
                   Text(
                     'select_text_to_translate'.tr,
                     style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.color_666666,
+                      fontSize: 13, color: AppColors.color_666666,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     'feature_desc'.tr,
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.color_999999,
+                      fontSize: 11, color: AppColors.color_999999,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  // 权限状态
-                  Obx(() => c.hasAccessibilityPermission.value
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.check_circle, size: 14, color: Colors.green),
-                            const SizedBox(width: 4),
-                            Text('accessibility_granted'.tr,
-                                style: const TextStyle(fontSize: 11, color: Colors.green)),
-                          ],
-                        )
-                      : InkWell(
-                          onTap: c.requestPermission,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.warning_amber, size: 14, color: Colors.orange),
-                              const SizedBox(width: 4),
-                              Text('accessibility_needed'.tr,
-                                  style: const TextStyle(fontSize: 11, color: Colors.orange)),
-                            ],
-                          ),
+                  const SizedBox(height: 8),
+                  Obx(() => Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        c.hasAccessibilityPermission.value ? Icons.check_circle : Icons.warning_amber,
+                        size: 12,
+                        color: c.hasAccessibilityPermission.value ? Colors.green : Colors.orange,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        c.hasAccessibilityPermission.value ? 'accessibility_granted'.tr : 'accessibility_needed'.tr,
+                        style: TextStyle(fontSize: 11,
+                          color: c.hasAccessibilityPermission.value ? Colors.green : Colors.orange),
+                      ),
+                      if (!c.hasAccessibilityPermission.value)
+                        TextButton(
+                          onPressed: c.requestPermission,
+                          child: const Text('授权', style: TextStyle(fontSize: 11)),
                         ),
-                  ),
+                    ],
+                  )),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
             // 功能入口
             Expanded(
-              child: GridView.count(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.6,
+              child: Row(
                 children: [
-                  _buildCard(
-                    icon: Icons.auto_awesome,
-                    title: 'title_gen'.tr,
+                  Expanded(child: _buildCard(
+                    icon: Icons.auto_awesome, title: 'title_gen'.tr,
                     subtitle: 'title_gen_subtitle'.tr,
                     onTap: () => c.showFeature(AppRoutes.PAGE_TITLE_GEN),
-                  ),
-                  _buildCard(
-                    icon: Icons.bookmark,
-                    title: 'term_manager'.tr,
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: _buildCard(
+                    icon: Icons.bookmark, title: 'term_manager'.tr,
                     subtitle: 'term_manager_subtitle'.tr,
                     onTap: () => c.showFeature(AppRoutes.PAGE_TERM_MANAGER),
-                  ),
-                  _buildCard(
-                    icon: Icons.history,
-                    title: 'history'.tr,
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: _buildCard(
+                    icon: Icons.history, title: 'history'.tr,
                     subtitle: 'history_subtitle'.tr,
                     onTap: () => c.showFeature(AppRoutes.PAGE_HISTORY),
-                  ),
-                  _buildCard(
-                    icon: Icons.settings,
-                    title: 'settings'.tr,
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: _buildCard(
+                    icon: Icons.settings, title: 'settings'.tr,
                     subtitle: 'settings_subtitle'.tr,
                     onTap: () => c.showFeature(AppRoutes.PAGE_SETTINGS),
-                  ),
+                  )),
                 ],
               ),
             ),

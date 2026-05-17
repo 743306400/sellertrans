@@ -112,7 +112,7 @@ plugins/
 └── text_selection/                     # 原生文字选中插件
     ├── pubspec.yaml
     ├── lib/text_selection.dart         # Dart 接口 (EventChannel)
-    ├── macos/Classes/TextSelectionPlugin.swift  # AXUIElement API
+    ├── macos/Classes/TextSelectionPlugin.swift  # AXUIElement API + Cmd+C fallback
     └── windows/text_selection_plugin.cpp        # UI Automation API
 
 assets/
@@ -165,3 +165,5 @@ assets/
 | 2026-05-16 | 多窗口用 desktop_multi_window | 每个窗口独立 Flutter 引擎，浮窗崩溃不拖垮主窗口 |
 | 2026-05-16 | sqflite 用 ffi 版本 | Flutter Desktop 不支持 sqflite 原版 |
 | 2026-05-16 | v1.0 只中英互译 | 先验证核心场景 |
+| 2026-05-17 | 浏览器选中文字用 Cmd+C 兜底 | macOS AX API (kAXSelectedTextAttribute 等) 对浏览器 AXGroup 元素全部返回 nil。鼠标松开时模拟 Cmd+C → 读剪贴板 → 还原剪贴板。轮询和键盘事件不触发，避免覆盖用户剪贴板 |
+| 2026-05-17 | 翻译方向自动检测 | 中文输入 → 英文输出，英文输入 → 中文输出，用 detectLanguage 自动判断 |

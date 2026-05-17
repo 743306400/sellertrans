@@ -48,4 +48,9 @@ class TextSelection {
   static Future<void> requestAccessibilityPermission() async {
     await _channel.invokeMethod('requestAccessibilityPermission');
   }
+
+  /// 告知原生侧准备弹窗（归还焦点用）
+  static void preparePopupShow() {
+    _channel.invokeMethod('preparePopupShow');
+  }
 }

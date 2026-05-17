@@ -8,6 +8,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../main_service.dart';
 import '../../routes/app_routes.dart';
+import '../popup/popup_controller.dart';
 import '../../services/anti_false_trigger.dart';
 import '../../utils/config.dart';
 
@@ -15,33 +16,40 @@ class MainHiddenController extends GetxController {
   var mainService = Get.find<MainService>();
   final SystemTray _systemTray = SystemTray();
   Timer? _debounceTimer;
+  Timer? _flutterPollTimer;
+  String _lastPolledText = '';
   StreamSubscription<String>? _selectionSub;
 
   var hasAccessibilityPermission = false.obs;
 
   @override
   void onInit() {
-    _initSystemTray();
-    _checkAndStart();
     super.onInit();
+    _startSelectionListener();
+    _initSystemTray();
+    _checkPermission();
   }
 
-  Future<void> _checkAndStart() async {
-    hasAccessibilityPermission.value = await TextSelection.hasAccessibilityPermission();
-    if (!hasAccessibilityPermission.value) {
-      await TextSelection.requestAccessibilityPermission();
-    }
-    _startSelectionListener();
+  Future<void> _checkPermission() async {
+    try {
+      final granted = await TextSelection.hasAccessibilityPermission();
+      hasAccessibilityPermission.value = granted;
+      if (!granted) {
+        try {
+          await TextSelection.requestAccessibilityPermission();
+          await Future.delayed(const Duration(seconds: 1));
+          hasAccessibilityPermission.value = await TextSelection.hasAccessibilityPermission();
+        } catch (_) {}
+      }
+    } catch (_) {}
   }
 
   Future<void> requestPermission() async {
-    await TextSelection.requestAccessibilityPermission();
-    // 权限状态在下次检查时更新
-    await Future.delayed(const Duration(seconds: 1));
-    hasAccessibilityPermission.value = await TextSelection.hasAccessibilityPermission();
-    if (hasAccessibilityPermission.value) {
-      _startSelectionListener();
-    }
+    try {
+      await TextSelection.requestAccessibilityPermission();
+      await Future.delayed(const Duration(seconds: 1));
+      hasAccessibilityPermission.value = await TextSelection.hasAccessibilityPermission();
+    } catch (_) {}
   }
 
   // ── 系统托盘 ──
@@ -97,23 +105,27 @@ class MainHiddenController extends GetxController {
 
   void _startSelectionListener() {
     try {
-      print('[MainHidden] Starting text selection listener...');
-      _selectionSub = TextSelection.startListening().listen(
+      final stream = TextSelection.startListening();
+      _selectionSub = stream.listen(
         _onTextSelected,
-        onError: (e) {
-          print('[MainHidden] Selection listener error: $e');
-        },
+        onError: (_) {},
+        onDone: () {},
       );
-      print('[MainHidden] Text selection listener started');
-    } catch (e) {
-      print('[MainHidden] Failed to start selection listener: $e');
-    }
+
+      _flutterPollTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
+        try {
+          final text = await TextSelection.getSelectedText();
+          if (text != null && text.isNotEmpty && text != _lastPolledText) {
+            _lastPolledText = text;
+            _onTextSelected(text);
+          }
+        } catch (_) {}
+      });
+    } catch (_) {}
   }
 
   void _onTextSelected(String text) {
-    print('[MainHidden] Text selected: "${text.substring(0, text.length > 50 ? 50 : text.length)}..." (${text.length} chars)');
     final decision = AntiFalseTrigger.to.onSelection(text);
-    print('[MainHidden] Decision: $decision');
 
     if (decision == TriggerDecision.tooShort ||
         decision == TriggerDecision.duplicate ||
@@ -121,7 +133,6 @@ class MainHiddenController extends GetxController {
       return;
     }
 
-    // allow 或 pending 都进入 debounce 等待
     _debounceTimer?.cancel();
     _debounceTimer = Timer(
       const Duration(milliseconds: AntiFalseTrigger.waitMs1 + AntiFalseTrigger.waitMs2),
@@ -140,13 +151,16 @@ class MainHiddenController extends GetxController {
   }
 
   Future<void> _showPopupWindow(String text) async {
+    TextSelection.preparePopupShow();
+
     await windowManager.setSize(const ui.Size(380, 320));
     await windowManager.setTitle(AppConfig.appName);
     await windowManager.center();
     await windowManager.show();
 
     if (Get.currentRoute == AppRoutes.PAGE_POPUP) {
-      Get.back();
+      Get.find<PopupController>().setText(text);
+      return;
     }
     Get.toNamed(AppRoutes.PAGE_POPUP, arguments: {'text': text});
   }
@@ -156,6 +170,7 @@ class MainHiddenController extends GetxController {
   @override
   void onClose() {
     _debounceTimer?.cancel();
+    _flutterPollTimer?.cancel();
     _selectionSub?.cancel();
     _systemTray.destroy();
     super.onClose();
