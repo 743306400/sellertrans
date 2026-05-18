@@ -17,24 +17,13 @@ class PopupPage extends StatelessWidget {
         const SingleActivator(LogicalKeyboardKey.escape): () => Get.back(),
       },
       child: Focus(
-        autofocus: true,
+        autofocus: false,
         child: Scaffold(
-          backgroundColor: Colors.transparent,
+          backgroundColor: Colors.white,
           body: GestureDetector(
             onTap: () {}, // 阻止穿透
             child: Container(
               margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(51),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

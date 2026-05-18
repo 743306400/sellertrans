@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../routes/app_routes.dart';
@@ -14,15 +15,9 @@ class MainHiddenPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.mainBgColor,
-      appBar: AppBar(
-        title: Text('app_name'.tr),
-        backgroundColor: AppColors.white,
-        foregroundColor: AppColors.color_333333,
-        elevation: 0,
-      ),
       body: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(
+        child: SingleChildScrollView(child: Column(
           children: [
             // 状态卡片
             Container(
@@ -60,7 +55,7 @@ class MainHiddenPage extends StatelessWidget {
                       Text(
                         c.hasAccessibilityPermission.value ? 'accessibility_granted'.tr : 'accessibility_needed'.tr,
                         style: TextStyle(fontSize: 11,
-                          color: c.hasAccessibilityPermission.value ? Colors.green : Colors.orange),
+                            color: c.hasAccessibilityPermission.value ? Colors.green : Colors.orange),
                       ),
                       if (!c.hasAccessibilityPermission.value)
                         TextButton(
@@ -73,39 +68,36 @@ class MainHiddenPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-
             // 功能入口
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(child: _buildCard(
-                    icon: Icons.auto_awesome, title: 'title_gen'.tr,
-                    subtitle: 'title_gen_subtitle'.tr,
-                    onTap: () => c.showFeature(AppRoutes.PAGE_TITLE_GEN),
-                  )),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildCard(
-                    icon: Icons.bookmark, title: 'term_manager'.tr,
-                    subtitle: 'term_manager_subtitle'.tr,
-                    onTap: () => c.showFeature(AppRoutes.PAGE_TERM_MANAGER),
-                  )),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildCard(
-                    icon: Icons.history, title: 'history'.tr,
-                    subtitle: 'history_subtitle'.tr,
-                    onTap: () => c.showFeature(AppRoutes.PAGE_HISTORY),
-                  )),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildCard(
-                    icon: Icons.settings, title: 'settings'.tr,
-                    subtitle: 'settings_subtitle'.tr,
-                    onTap: () => c.showFeature(AppRoutes.PAGE_SETTINGS),
-                  )),
-                ],
-              ),
+            Row(
+              children: [
+                Expanded(child: _buildCard(
+                  icon: Icons.auto_awesome, title: 'title_gen'.tr,
+                  subtitle: 'title_gen_subtitle'.tr,
+                  onTap: () => c.showFeature(AppRoutes.PAGE_TITLE_GEN),
+                )),
+                const SizedBox(width: 8),
+                Expanded(child: _buildCard(
+                  icon: Icons.bookmark, title: 'term_manager'.tr,
+                  subtitle: 'term_manager_subtitle'.tr,
+                  onTap: () => c.showFeature(AppRoutes.PAGE_TERM_MANAGER),
+                )),
+                const SizedBox(width: 8),
+                Expanded(child: _buildCard(
+                  icon: Icons.history, title: 'history'.tr,
+                  subtitle: 'history_subtitle'.tr,
+                  onTap: () => c.showFeature(AppRoutes.PAGE_HISTORY),
+                )),
+                const SizedBox(width: 8),
+                Expanded(child: _buildCard(
+                  icon: Icons.settings, title: 'settings'.tr,
+                  subtitle: 'settings_subtitle'.tr,
+                  onTap: () => c.showFeature(AppRoutes.PAGE_SETTINGS),
+                )),
+              ],
             ),
           ],
-        ),
+        ),),
       ),
     );
   }
@@ -120,6 +112,8 @@ class MainHiddenPage extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
+        width: 200,
+        height: 200,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.white,
@@ -133,7 +127,7 @@ class MainHiddenPage extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: AppColors.color_333333,
               ),
@@ -142,7 +136,7 @@ class MainHiddenPage extends StatelessWidget {
             Text(
               subtitle,
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 8,
                 color: AppColors.color_999999,
               ),
               textAlign: TextAlign.center,
