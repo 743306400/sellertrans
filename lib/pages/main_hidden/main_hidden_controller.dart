@@ -152,7 +152,6 @@ class MainHiddenController extends GetxController {
 
   Future<void> _showPopupWindow(String text) async {
     TextSelection.preparePopupShow();
-
     await windowManager.setSize(const ui.Size(380, 320));
     await windowManager.setTitle(AppConfig.appName);
     await windowManager.center();

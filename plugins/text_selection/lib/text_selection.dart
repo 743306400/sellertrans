@@ -49,7 +49,7 @@ class TextSelection {
     await _channel.invokeMethod('requestAccessibilityPermission');
   }
 
-  /// 告知原生侧准备弹窗（归还焦点用）
+  /// 弹窗显示前调用：记录当前前台应用，以便后续归还焦点
   static void preparePopupShow() {
     _channel.invokeMethod('preparePopupShow');
   }

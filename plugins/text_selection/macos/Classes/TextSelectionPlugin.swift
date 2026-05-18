@@ -36,10 +36,10 @@ public class TextSelectionPlugin: NSObject, FlutterPlugin {
             requestAccessibilityPermission()
             result(true)
         case "preparePopupShow":
-            NotificationCenter.default.post(
-                name: NSNotification.Name("sellertrans.returnFocusAfterShow"),
-                object: nil)
-            result(nil)
+            let frontApp = NSWorkspace.shared.frontmostApplication
+            let pid = frontApp?.processIdentifier ?? -1
+            NSApp.delegate?.perform(NSSelectorFromString("savePreviousApp:"), with: NSNumber(value: pid))
+            result(true)
         default:
             result(FlutterMethodNotImplemented)
         }

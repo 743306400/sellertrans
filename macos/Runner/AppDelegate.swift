@@ -3,7 +3,7 @@ import FlutterMacOS
 
 @main
 class AppDelegate: FlutterAppDelegate {
-  private var returnFocusAfterShow = false
+  private var previousAppPID: pid_t = -1
 
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     return true
@@ -16,24 +16,22 @@ class AppDelegate: FlutterAppDelegate {
   override func applicationDidFinishLaunching(_ notification: Notification) {
     super.applicationDidFinishLaunching(notification)
 
-    NotificationCenter.default.addObserver(
-      forName: NSNotification.Name("sellertrans.returnFocusAfterShow"),
-      object: nil,
-      queue: .main) { [weak self] _ in
-        self?.returnFocusAfterShow = true
-      }
+    if let window = mainFlutterWindow {
+      window.styleMask.insert(.nonactivatingPanel)
+      window.level = .floating
+      window.collectionBehavior = [.canJoinAllSpaces]
+    }
+  }
+
+  @objc func savePreviousApp(_ pidNumber: NSNumber) {
+    previousAppPID = pidNumber.int32Value
   }
 
   override func applicationDidBecomeActive(_ notification: Notification) {
     super.applicationDidBecomeActive(notification)
-
-    if returnFocusAfterShow {
-      returnFocusAfterShow = false
-      // hide + unhide: 窗口保持可见，但焦点返回上一个应用
-      DispatchQueue.main.async {
-        NSApp.hide(nil)
-        NSApp.unhide(nil)
-      }
-    }
+    guard previousAppPID > 0 else { return }
+    let previousApp = NSRunningApplication(processIdentifier: previousAppPID)
+    previousApp?.activate(options: .activateIgnoringOtherApps)
+    previousAppPID = -1
   }
 }
