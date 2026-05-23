@@ -9,6 +9,7 @@
 .buildlog/
 .history
 .svn/
+.docs/
 .swiftpm/
 migrate_working_dir/
 
@@ -28,6 +29,7 @@ migrate_working_dir/
 **/ios/Flutter/.last_build_id
 .dart_tool/
 .flutter-plugins
+.CLAUDE.md
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
